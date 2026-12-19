@@ -1,9 +1,9 @@
-import {renderReviews,mountReviewForm,liveReviews} from './reviews.js?v=32';
-import {watchIcons} from './icons.js?v=32';
-import {services,reels,testimonials,contacts} from './site-data.js?v=32';
-import {mountBoard} from './board.js?v=32';
-import {mountMotion} from './motion.js?v=32';
-import {mountHeroScene} from './hero-scene.js?v=32';
+import {renderReviews,mountReviewForm,liveReviews} from './reviews.js?v=34';
+import {watchIcons} from './icons.js?v=34';
+import {services,reels,testimonials,contacts} from './site-data.js?v=34';
+import {mountBoard} from './board.js?v=34';
+import {mountMotion} from './motion.js?v=34';
+import {mountHeroScene} from './hero-scene.js?v=34';
 mountMotion();mountHeroScene();
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -11,16 +11,7 @@ const scrollOptions=()=>({behavior:reduced.matches?'instant':'smooth',block:'sta
 const image=(file,alt,cls='')=>`<img class="${cls}" src="/assets/cases/${file}" alt="${alt}" loading="lazy">`;
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const metrics=items=>`<div class="dialog-metrics">${items.filter(x=>x[0]).map(([v,k])=>`<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>`;
-// Services remain one browsable workspace; choosing one is never required to contact Alex.
-const tabs=$('#serviceTabs');let serviceKey='consult';
-Object.entries(services).forEach(([key,s])=>{const b=document.createElement('button');b.type='button';b.className='service-tab';b.dataset.service=key;if(key==='partner')b.classList.add('featured-service');b.id='service-'+key;b.setAttribute('role','tab');b.setAttribute('aria-controls','servicePanel');b.innerHTML=`<span>${s.name}${key==='partner'?'<small class=service-badge>Сопровождение</small>':''}</span><span>${s.price}</span>`;b.addEventListener('click',()=>renderService(key));tabs.append(b)});
-function renderService(key){serviceKey=key;const s=services[key];$('#servicePanel').classList.toggle('featured-panel',key==='partner');$('#serviceTools').innerHTML=s.tools.map(t=>`<span>${escape(t)}</span>`).join('');$('#serviceDeliverable').textContent=s.deliverable;$$('.service-tab').forEach(b=>{const active=b.dataset.service===key;b.classList.toggle('active',active);b.setAttribute('aria-selected',active);b.tabIndex=active?0:-1});$('#servicePanel').setAttribute('aria-labelledby','service-'+key);$('#serviceTitle').textContent=s.name;$('#servicePrice').textContent=s.price;$('#serviceText').textContent=s.text;$('#serviceScope').textContent=s.scope;$('#serviceIncluded').innerHTML=s.items.map(([t,p])=>`<div><b>${t}</b><p>${p}</p></div>`).join('');$('#servicePanel').classList.remove('panel-enter');void $('#servicePanel').offsetWidth;$('#servicePanel').classList.add('panel-enter')}
-renderService('consult');
-function tabKeys(container,selector,onChange){container.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;const buttons=[...container.querySelectorAll(selector)],i=buttons.indexOf(document.activeElement);if(i<0)return;e.preventDefault();let j=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(['ArrowRight','ArrowDown'].includes(e.key)?1:-1)+buttons.length)%buttons.length;buttons[j].focus({preventScroll:true});onChange(buttons[j]);if(container.scrollWidth>container.clientWidth)container.scrollLeft=buttons[j].offsetLeft-container.offsetLeft-20})}
-tabKeys(tabs,'button',b=>renderService(b.dataset.service));
-function selectService(key){const s=services[key];$('#serviceInput').value=s?s.name+' — '+s.price:'Обсудить проект';$('#selectedServiceText').textContent=s?s.name+' · '+s.price:'';$('#selectedService').hidden=!s;}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-service-cta]');if(!b)return;selectService(b.dataset.serviceCta);const d=document.getElementById('caseDialog');if(d.open)d.close();$('#apply').scrollIntoView(scrollOptions());$('#contactInput').focus({preventScroll:true})});
-$('#serviceAction').addEventListener('click',()=>{selectService(serviceKey);$('#apply').scrollIntoView(scrollOptions());$('#contactInput').focus({preventScroll:true})});$('#clearService').addEventListener('click',()=>selectService(null));
+import {mountServices,selectService} from './services.js?v=34';
 // A single, native modal for project details and individual content results.
 const dialog=$('#caseDialog');let lastFocus=null;
 function showDialog(kicker,title,content){if(!dialog.open)lastFocus=document.activeElement;$('#dialogContent').innerHTML=`<div class="dialog-content"><span class="eyebrow">${kicker}</span><h2 id="dialogTitle">${title}</h2>${content}</div>`;if(!dialog.open)dialog.showModal();dialog.scrollTop=0;document.body.classList.add('locked');$('#dialogClose').focus({preventScroll:true});$('#dialogContent').querySelectorAll('[data-case-open]').forEach(b=>b.addEventListener('click',()=>openCase(b.dataset.caseOpen)))}
@@ -40,7 +31,7 @@ function openCase(id){
  guide:['Каталог Podslushano.nl','ContactGuide',`<p class="dialog-lead">Каталог специалистов для аудитории Podslushano.nl. Доступен на сайте и внутри Telegram-бота.</p><div class="dialog-grid"><div><h4>На сайте</h4><p>Человек открывает каталог, выбирает нужную категорию и переходит к специалисту.</p><div class="dialog-visual">${image('guide-web.webp','Фрагмент категории ContactGuide на сайте')}</div></div><div><h4>В Telegram</h4><p>Каталог встроен в бот Podslushano.nl. Пользователь может найти контакт, оставаясь в привычном мессенджере.</p><div class="light-chips"><span>Категория</span><span>Специалист</span><span>Связь</span></div><a class="text-link" href="https://t.me/podslushano_nl_bot" target="_blank" rel="noopener">Открыть бот ↗</a></div></div>`]
  }; const c=cases[id];if(c)showDialog(...c);
 }
-$('#dialogClose').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});dialog.addEventListener('close',()=>{document.body.classList.toggle('locked',$('#ecosystem').classList.contains('expanded'));lastFocus?.focus({preventScroll:true})});$$('[data-case-open]').forEach(b=>b.addEventListener('click',()=>openCase(b.dataset.caseOpen)));mountBoard(openCase);
+$('#dialogClose').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});dialog.addEventListener('close',()=>{document.body.classList.toggle('locked',$('#ecosystem').classList.contains('expanded'));lastFocus?.focus({preventScroll:true})});$$('[data-case-open]').forEach(b=>b.addEventListener('click',()=>openCase(b.dataset.caseOpen)));mountBoard(openCase);mountServices(showDialog);
 
 
 renderReviews($('#reviews'),testimonials);mountReviewForm();liveReviews($('#reviews'));
@@ -54,5 +45,5 @@ if('IntersectionObserver' in window&&!reduced.matches){document.documentElement.
 const fc=$('#footerContacts');(contacts||[]).forEach(c=>{const a=document.createElement('a');a.href=c.href;a.textContent=c.label;if(/^https?:/.test(c.href)){a.target='_blank';a.rel='noopener'}fc.append(a)});
 watchIcons(document.body);
 
-import {mountProjectTransition} from './project-transition.js?v=32';
+import {mountProjectTransition} from './project-transition.js?v=34';
 mountProjectTransition();
