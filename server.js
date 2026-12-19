@@ -15,8 +15,8 @@ const CATALOG = {
   maps: { name: "Компания в Google Maps", detail: "Создание или приведение в порядок карточки компании (Google Business Profile)", amount: 5900 },
   booking: { name: "Страница с онлайн-записью", detail: "Базовая страница с услугами, ценами и записью", amount: 10000 },
   partner: { name: "Ваш digital-менеджер — первый месяц", detail: "Месяц сопровождения: сайт, соцсети и заявки по согласованному списку задач", amount: 39900 },
-  reels: { name: "Reels из ваших материалов — 1 ролик", detail: "Монтаж, субтитры, обложка и описание для одного ролика до 60 секунд", amount: 3500 },
-  profile: { name: "Оформление Instagram-профиля", detail: "Имя, описание, ссылка, обложки и структура актуальных историй", amount: 7900 }
+  reels: { name: "Reels и короткие ролики — 1 ролик", detail: "Монтаж, субтитры, обложка и описание для одного ролика до 60 секунд", amount: 3500 },
+  profile: { name: "Оформление профиля", detail: "Оформление одного профиля или канала: Instagram, Telegram, Facebook или LinkedIn", amount: 7900 }
 };
 const notifiedPayments = new Set();
 // order id -> Mollie payment id, so the thanks page can show the paid order (lost on restart; the webhook still notifies).

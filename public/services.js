@@ -1,6 +1,6 @@
 // Services: a price grid grouped by direction, details in the shared dialog, and the two ways to order —
 // pay a fixed price online (short contact form → Mollie checkout via /api/checkout) or send a request through the lead form.
-import {services,serviceGroups,tools} from './site-data.js?v=35';
+import {services,serviceGroups,tools} from './site-data.js?v=36';
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25,7 +25,11 @@ const icons={
  video:'M3 7h12v10H3zM15 10l6-3v10l-6-3M6 10h.01',
  user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 20a7 7 0 0 1 14 0',
  bot:'M5 9h14v10H5zM9 13h.01M15 13h.01M9 16h6M12 9V5M10 5h4M3 12v4M21 12v4',
- mail:'M3 6h18v12H3zM3 7l9 6 9-6'
+ mail:'M3 6h18v12H3zM3 7l9 6 9-6',
+ send:'M21 3 3 10.5l7 2.5 2.5 7L21 3ZM10 13l11-10',
+ briefcase:'M4 8h16v12H4zM9 8V5h6v3M4 13h16',
+ play:'M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5zM10 9l5 3-5 3z',
+ film:'M3 5h18v14H3zM7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4'
 };
 const pictogram=name=>`<svg class="sv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${icons[name]||icons.chat}"/></svg>`;
 const groupOf=key=>serviceGroups.find(g=>g.keys.includes(key));
@@ -35,28 +39,32 @@ const payLabel=s=>'Оплатить '+escape(s.price.replace(/ \/ месяц| з
 export function selectService(key){const s=services[key];$('#serviceInput').value=s?s.name+' — '+s.price:'Обсудить проект';$('#selectedServiceText').textContent=s?s.name+' · '+s.price:'';$('#selectedService').hidden=!s}
 function goToForm(key,note){selectService(key);const d=document.getElementById('caseDialog');if(d?.open)d.close();$('#formStatus').textContent=note||'';$('#apply').scrollIntoView(scrollOptions());$('#contactInput').focus({preventScroll:true})}
 
-function card(key){
+function card(key,hero=false){
  const s=services[key],featured=key==='partner';
- const included=s.items.slice(0,4).map(([t])=>`<li>${escape(t)}</li>`).join('');
+ const shown=hero?s.items:s.items.slice(0,4);
+ const included=shown.map(([t])=>`<li>${escape(t)}</li>`).join('');
  return `<article class="sv-card${featured?' featured':''}" data-service-card="${key}">
   <div class="sv-top"><span class="sv-pic">${pictogram(s.icon)}</span>${featured?'<span class="sv-badge">Самое популярное</span>':''}</div>
   <h3 class="sv-name">${escape(s.name)}</h3>
   <p class="sv-tagline">${escape(s.tagline||'')}</p>
-  <ul class="sv-list" aria-label="Что входит">${included}${s.items.length>4?`<li class="more">ещё ${s.items.length-4}</li>`:''}</ul>
-  <div class="sv-foot"><strong class="sv-price">${escape(s.price)}</strong><button type="button" class="sv-more" data-service-open="${key}">Что входит ${arrow}</button></div>
+  <ul class="sv-list" aria-label="Что входит">${included}${s.items.length>shown.length?`<li class="more">ещё ${s.items.length-4}</li>`:''}</ul>
+  <div class="sv-foot"><strong class="sv-price">${escape(s.price)}${s.options?`<small class="sv-opt">${s.options.length} варианта</small>`:''}</strong><button type="button" class="sv-more" data-service-open="${key}">Что входит ${arrow}</button></div>
   <div class="sv-actions">${s.payable?`<button type="button" class="button dark" data-service-pay="${key}">${payLabel(s)}</button><button type="button" class="button ghost" data-service-cta="${key}">Сначала обсудить</button>`:`<button type="button" class="button dark" data-service-cta="${key}">${escape(s.cta||'Обсудить задачу')} ${arrow}</button>`}</div>
  </article>`;
 }
 
 export function mountServices(showDialog){
  const root=$('#serviceGroups');if(!root)return;
- root.innerHTML=serviceGroups.map(g=>`<section class="sv-group reveal" aria-labelledby="group-${g.id}"><div class="sv-group-head"><h3 id="group-${g.id}">${escape(g.title)}</h3>${g.text?`<p>${escape(g.text)}</p>`:''}</div><div class="sv-grid${g.keys.length===1?' cols-1':g.keys.length===2?' cols-2':''}">${g.keys.filter(k=>services[k]).map(card).join('')}</div></section>`).join('');
+ root.innerHTML=serviceGroups.map(g=>g.hero
+  ?`<section class="sv-group sv-hero reveal" aria-label="${escape(g.title)}"><div class="sv-grid cols-1">${g.keys.filter(k=>services[k]).map(k=>card(k,true)).join('')}</div></section>`
+  :`<section class="sv-group reveal" aria-labelledby="group-${g.id}"><div class="sv-group-head"><h3 id="group-${g.id}">${escape(g.title)}</h3>${g.text?`<p>${escape(g.text)}</p>`:''}</div><div class="sv-grid${g.keys.length===1?' cols-1':g.keys.length===2?' cols-2':''}">${g.keys.filter(k=>services[k]).map(k=>card(k)).join('')}</div></section>`).join('');
 
  // Full description: who it fits, every step, the result and the terms — plus the same two order buttons.
  function openService(key){
   const s=services[key],g=groupOf(key);
   showDialog(escape(g?g.title:'Услуга')+' · '+escape(s.price),escape(s.name),`<p class="dialog-lead">${escape(s.text)}</p>
    <div class="sd-fit"><span>Подойдёт, если</span><div class="light-chips">${s.tools.map(t=>`<span>${escape(t)}</span>`).join('')}</div></div>
+   ${s.options?`<h4 class="sd-title">Варианты и цены</h4><div class="sd-options">${s.options.map(([n,p,d])=>`<div><b>${escape(n)}</b><strong>${escape(p)}</strong>${d?`<p>${escape(d)}</p>`:''}</div>`).join('')}</div>`:''}
    <h4 class="sd-title">Что входит</h4><ol class="sd-steps">${s.items.map(([t,p])=>`<li><b>${escape(t)}</b><p>${escape(p)}</p></li>`).join('')}</ol>
    <div class="sd-result"><b>Что вы получите</b><p>${escape(s.deliverable)}</p></div>
    <p class="sd-scope">${escape(s.scope)}</p>
@@ -111,6 +119,5 @@ export function mountServices(showDialog){
 
 function mountTools(){
  const root=$('#toolGroups');if(!root)return;
- const mark=t=>t.file?`<i style="--logo:url('/assets/tools/${escape(t.file)}.svg')" aria-hidden="true"></i>`:`<i class="mark" aria-hidden="true">${escape(t.name.slice(0,1))}</i>`;
- root.innerHTML=tools.map(g=>`<div class="tool-group"><span class="tool-group-name">${escape(g.group)}</span><ul class="tool-list">${g.items.map(t=>`<li class="tool" style="--c:${escape(t.color)}">${mark(t)}<span>${escape(t.name)}</span></li>`).join('')}</ul></div>`).join('');
+ root.innerHTML=tools.map(g=>`<div class="tool-group"><span class="tool-group-name">${escape(g.group)}</span><ul class="tool-list">${g.items.map(t=>`<li class="tool"><img src="/assets/tools/${escape(t.file)}" alt="" width="24" height="24" loading="lazy" decoding="async"><span>${escape(t.name)}</span></li>`).join('')}</ul></div>`).join('');
 }
