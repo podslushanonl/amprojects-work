@@ -6,7 +6,7 @@
 - AM Projects logo assets
 - `/health` endpoint for Railway
 - `POST /api/lead` backend
-- Online payment: `POST /api/checkout` (Stripe Checkout), `GET /api/checkout/confirm`, `POST /api/stripe/webhook`, `/thanks` page
+- Online payment: `POST /api/checkout` (Mollie payment + hosted checkout), `GET /api/checkout/confirm`, `POST /api/mollie/webhook`, `/thanks` page
 - Telegram Bot API delivery
 - Server-side validation, honeypot and basic rate limiting
 
@@ -24,21 +24,21 @@ the variables can be set without exposing secret values:
 
 Only use those references if AM Projects leads should go through the same Telegram bot/chat.
 
-## Online payment (Stripe)
-Services with a fixed price (consultation, Google Maps, booking page, first month of the digital manager) have an
-"Оплатить" button. The server creates a Stripe Checkout session, Stripe hosts the payment page, and after payment the
-visitor lands on `/thanks`. A Telegram message with the service, amount and the client's contacts is sent once per paid
-session — from the webhook or from the thanks page, whichever comes first.
+## Online payment (Mollie)
+Services with a fixed price (`payable: true` in `public/site-data.js`) have an "Оплатить" button. The visitor leaves a
+contact in a short form, the server creates a Mollie payment and sends the visitor to Mollie's hosted checkout (cards,
+iDEAL and whatever else is enabled in the Mollie dashboard). After payment the visitor lands on `/thanks`. A Telegram
+message with the service, amount, name, contact and task is sent once per paid payment — from the Mollie webhook or
+from the thanks page, whichever comes first.
 
 Variables:
 
-- `STRIPE_SECRET_KEY` — without it the buttons quietly fall back to the lead form.
-- `STRIPE_WEBHOOK_SECRET` — signing secret of the webhook endpoint `/api/stripe/webhook` (events `checkout.session.completed`,
-  `checkout.session.async_payment_succeeded`). Optional: the thanks page also confirms payments.
-- `SITE_ORIGIN` — optional, overrides the return address used in success/cancel URLs.
+- `MOLLIE_API_KEY` — live or test key from the Mollie dashboard. Without it the buttons quietly fall back to the lead form.
+- `SITE_ORIGIN` — optional, overrides the return and webhook addresses (defaults to the request host).
 
-Prices that are charged live in `CATALOG` in `server.js`; prices shown on the site live in `public/site-data.js`
-(`price`, `payable`). Change both when a price changes. Payment methods (cards, iDEAL, etc.) are chosen in the Stripe dashboard.
+Prices that are charged live in `CATALOG` in `server.js`; prices shown on the site live in `public/site-data.js`.
+Change both when a price changes. Mollie needs no webhook secret: the webhook only carries a payment id, and the
+server reads the payment back from the Mollie API before notifying.
 
 ## Site content
 - Services, groups, taglines and the "С чем работаю" tool logos are data in `public/site-data.js`.

@@ -7,16 +7,20 @@ const REVIEWS_URL = "https://worker-production-ad76.up.railway.app/api/am-review
 const CANONICAL_ORIGIN = "https://www.iamalexmair.com";
 const REDIRECT_HOSTS = new Set(["amprojects-web-production.up.railway.app", "iamalexmair.com"]);
 
-// Online payment (Stripe Checkout). The site shows prices from public/site-data.js; this list is the one that is charged.
+// Online payment (Mollie). The site shows prices from public/site-data.js; this list is the one that is charged.
 // Keep the two in sync when a price changes. Amounts are in euro cents.
-const STRIPE_API = "https://api.stripe.com/v1";
+const MOLLIE_API = "https://api.mollie.com/v2";
 const CATALOG = {
   consult: { name: "Консультация", detail: "Онлайн-встреча 60 минут и письменный план действий", amount: 8500 },
   maps: { name: "Компания в Google Maps", detail: "Создание или приведение в порядок карточки компании (Google Business Profile)", amount: 5900 },
   booking: { name: "Страница с онлайн-записью", detail: "Базовая страница с услугами, ценами и записью", amount: 10000 },
-  partner: { name: "Ваш digital-менеджер — первый месяц", detail: "Месяц сопровождения: сайт, соцсети и заявки по согласованному списку задач", amount: 39900 }
+  partner: { name: "Ваш digital-менеджер — первый месяц", detail: "Месяц сопровождения: сайт, соцсети и заявки по согласованному списку задач", amount: 39900 },
+  reels: { name: "Reels из ваших материалов — 1 ролик", detail: "Монтаж, субтитры, обложка и описание для одного ролика до 60 секунд", amount: 3500 },
+  profile: { name: "Оформление Instagram-профиля", detail: "Имя, описание, ссылка, обложки и структура актуальных историй", amount: 7900 }
 };
-const notifiedSessions = new Set();
+const notifiedPayments = new Set();
+// order id -> Mollie payment id, so the thanks page can show the paid order (lost on restart; the webhook still notifies).
+const orders = new Map();
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(__dirname, "public");
@@ -196,7 +200,7 @@ async function listReviews(req,res){
   }catch{return json(res,503,{error:'Отзывы временно недоступны.'});}
 }
 
-// --- Online payment -------------------------------------------------------------------------
+// --- Online payment (Mollie) ----------------------------------------------------------------
 function siteOrigin(req) {
   if (process.env.SITE_ORIGIN) return process.env.SITE_ORIGIN.replace(/\/$/, "");
   const host = String(req.headers.host || "").toLowerCase();
@@ -205,28 +209,27 @@ function siteOrigin(req) {
   return `${proto}://${host}`;
 }
 
-async function stripeRequest(method, endpoint, params) {
-  const key = process.env.STRIPE_SECRET_KEY;
-  const response = await fetch(`${STRIPE_API}${endpoint}`, {
+async function mollieRequest(method, endpoint, payload) {
+  const response = await fetch(`${MOLLIE_API}${endpoint}`, {
     method,
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded", "Stripe-Version": "2024-06-20" },
-    body: params ? new URLSearchParams(params).toString() : undefined,
+    headers: { Authorization: `Bearer ${process.env.MOLLIE_API_KEY}`, "Content-Type": "application/json" },
+    body: payload ? JSON.stringify(payload) : undefined,
     signal: AbortSignal.timeout(15000)
   });
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) {
-    console.error("Stripe API error:", response.status, data?.error?.message || "Unknown");
-    throw new Error(data?.error?.message || "Stripe error");
+    console.error("Mollie API error:", response.status, data?.detail || data?.title || "Unknown");
+    throw new Error(data?.detail || "Mollie error");
   }
   return data;
 }
 
-function formatAmount(amount, currency) {
-  const value = (Number(amount || 0) / 100).toLocaleString("ru-RU", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-  return String(currency || "eur").toLowerCase() === "eur" ? `€${value}` : `${value} ${String(currency).toUpperCase()}`;
+function formatAmount(amount) {
+  const value = Number(amount?.value || 0).toLocaleString("ru-RU", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  return String(amount?.currency || "EUR").toUpperCase() === "EUR" ? `€${value}` : `${value} ${String(amount.currency).toUpperCase()}`;
 }
 
-// The visitor picks a service with a fixed price; Stripe hosts the payment page and collects the contact details.
+// The visitor picks a fixed-price service and leaves a contact; Mollie hosts the payment page.
 async function handleCheckout(req, res) {
   if (!allowedByRateLimit(req, "checkout", 10)) return json(res, 429, { ok: false, error: "Слишком много попыток. Попробуйте немного позже." });
   let data;
@@ -235,122 +238,103 @@ async function handleCheckout(req, res) {
   const key = clean(data?.service, 40);
   const item = CATALOG[key];
   if (!item) return json(res, 400, { ok: false, error: "Эта услуга оплачивается после обсуждения — оставьте заявку." });
-  if (!process.env.STRIPE_SECRET_KEY) return json(res, 503, { ok: false, error: "Онлайн-оплата пока не подключена." });
+  if (clean(data?.website, 200)) return json(res, 200, { ok: true, url: siteOrigin(req) + "/thanks" });
+  const contact = clean(data?.contact, 200);
+  if (contact.length < 3) return json(res, 400, { ok: false, error: "Укажите Telegram, WhatsApp или email, чтобы я мог связаться после оплаты." });
+  if (!process.env.MOLLIE_API_KEY) return json(res, 503, { ok: false, error: "Онлайн-оплата пока не подключена." });
 
   const origin = siteOrigin(req);
-  const params = {
-    mode: "payment",
-    locale: "ru",
-    "line_items[0][quantity]": "1",
-    "line_items[0][price_data][currency]": "eur",
-    "line_items[0][price_data][unit_amount]": String(item.amount),
-    "line_items[0][price_data][product_data][name]": item.name,
-    "line_items[0][price_data][product_data][description]": item.detail,
-    "custom_fields[0][key]": "contact",
-    "custom_fields[0][label][type]": "custom",
-    "custom_fields[0][label][custom]": "Telegram или WhatsApp для связи",
-    "custom_fields[0][type]": "text",
-    "custom_fields[0][optional]": "true",
-    "custom_fields[0][text][maximum_length]": "120",
-    "custom_fields[1][key]": "task",
-    "custom_fields[1][label][type]": "custom",
-    "custom_fields[1][label][custom]": "Коротко о задаче (по желанию)",
-    "custom_fields[1][type]": "text",
-    "custom_fields[1][optional]": "true",
-    "custom_fields[1][text][maximum_length]": "255",
-    "phone_number_collection[enabled]": "true",
-    "metadata[service]": key,
-    "metadata[source]": "iamalexmair.com",
-    success_url: `${origin}/thanks?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/#service-${key}`
+  const order = crypto.randomBytes(9).toString("base64url");
+  const payload = {
+    amount: { currency: "EUR", value: (item.amount / 100).toFixed(2) },
+    description: `AM Projects — ${item.name}`.slice(0, 255),
+    redirectUrl: `${origin}/thanks?order=${order}`,
+    cancelUrl: `${origin}/#service-${key}`,
+    metadata: { order, service: key, name: clean(data?.name, 120), contact, task: clean(data?.task, 400) }
   };
+  // Mollie refuses webhooks on localhost; everywhere else the webhook is the primary notification path.
+  if (!/^http:\/\/(localhost|127\.0\.0\.1)/.test(origin)) payload.webhookUrl = `${origin}/api/mollie/webhook`;
   try {
-    const session = await stripeRequest("POST", "/checkout/sessions", params);
-    if (!session.url) throw new Error("No checkout url");
-    return json(res, 200, { ok: true, url: session.url });
+    const payment = await mollieRequest("POST", "/payments", payload);
+    const url = payment._links?.checkout?.href;
+    if (!payment.id || !url) throw new Error("No checkout url");
+    orders.set(order, payment.id);
+    if (orders.size > 2000) orders.delete(orders.keys().next().value);
+    return json(res, 200, { ok: true, url });
   } catch {
     return json(res, 502, { ok: false, error: "Не удалось открыть страницу оплаты." });
   }
 }
 
-function describeSession(session) {
-  const item = CATALOG[session.metadata?.service];
-  const fields = Object.fromEntries((session.custom_fields || []).map(f => [f.key, f.text?.value || f.dropdown?.value || f.numeric?.value || ""]));
+function describePayment(payment) {
+  const meta = payment.metadata || {};
+  const item = CATALOG[meta.service];
   return {
-    service: item?.name || session.line_items?.data?.[0]?.description || "Услуга",
-    amount: formatAmount(session.amount_total, session.currency),
-    paid: session.payment_status === "paid",
-    name: session.customer_details?.name || "",
-    email: session.customer_details?.email || "",
-    phone: session.customer_details?.phone || "",
-    contact: fields.contact || "",
-    task: fields.task || ""
+    service: item?.name || String(payment.description || "Услуга").replace(/^AM Projects — /, ""),
+    amount: formatAmount(payment.amount),
+    paid: payment.status === "paid",
+    status: payment.status,
+    name: clean(meta.name, 120),
+    contact: clean(meta.contact, 200),
+    task: clean(meta.task, 400),
+    method: payment.method || ""
   };
 }
 
-// Sends one Telegram message per paid session, whichever path (webhook or thanks page) sees it first.
-async function notifyPayment(session) {
-  if (!session?.id || notifiedSessions.has(session.id)) return;
-  const info = describeSession(session);
+// Sends one Telegram message per paid payment, whichever path (webhook or thanks page) sees it first.
+async function notifyPayment(payment) {
+  if (!payment?.id || notifiedPayments.has(payment.id)) return;
+  const info = describePayment(payment);
   if (!info.paid) return;
-  notifiedSessions.add(session.id);
-  if (notifiedSessions.size > 2000) notifiedSessions.delete(notifiedSessions.values().next().value);
+  notifiedPayments.add(payment.id);
+  if (notifiedPayments.size > 2000) notifiedPayments.delete(notifiedPayments.values().next().value);
   const message = [
     "<b>Оплата получена — AM Projects</b>", "",
     `<b>Услуга:</b> ${escapeHtml(info.service)}`,
-    `<b>Сумма:</b> ${escapeHtml(info.amount)}`,
+    `<b>Сумма:</b> ${escapeHtml(info.amount)}${info.method ? ` (${escapeHtml(info.method)})` : ""}`,
     `<b>Имя:</b> ${escapeHtml(info.name || "—")}`,
-    `<b>Email:</b> ${escapeHtml(info.email || "—")}`,
-    `<b>Телефон:</b> ${escapeHtml(info.phone || "—")}`,
-    `<b>Telegram / WhatsApp:</b> ${escapeHtml(info.contact || "—")}`,
+    `<b>Контакт:</b> ${escapeHtml(info.contact || "—")}`,
     "", "<b>Задача:</b>", escapeHtml(info.task || "Уточнить при первом контакте"),
-    "", `<i>Stripe: ${escapeHtml(session.id)}</i>`
+    "", `<i>Mollie: ${escapeHtml(payment.id)}</i>`
   ].join("\n");
   const result = await sendTelegram(message).catch(error => ({ ok: false, reason: error.message }));
-  if (!result.ok) { notifiedSessions.delete(session.id); console.error("Payment notification not delivered:", result.reason); }
+  if (!result.ok) { notifiedPayments.delete(payment.id); console.error("Payment notification not delivered:", result.reason); }
 }
 
-// The thanks page asks whether its session is paid; this also covers deployments without a webhook.
+// The thanks page asks whether its order is paid. Orders are remembered in memory only, so after a restart
+// the page shows a generic thank-you while the webhook still delivers the notification.
 async function handleCheckoutConfirm(req, res, url) {
   if (!allowedByRateLimit(req, "confirm", 30)) return json(res, 429, { ok: false, error: "Слишком много запросов." });
-  const id = clean(url.searchParams.get("session_id"), 120);
-  if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(id)) return json(res, 400, { ok: false, error: "Некорректный идентификатор оплаты." });
-  if (!process.env.STRIPE_SECRET_KEY) return json(res, 503, { ok: false, error: "Онлайн-оплата не подключена." });
+  const order = clean(url.searchParams.get("order"), 40);
+  const paymentId = orders.get(order);
+  if (!paymentId) return json(res, 404, { ok: false, error: "Заказ не найден." });
+  if (!process.env.MOLLIE_API_KEY) return json(res, 503, { ok: false, error: "Онлайн-оплата не подключена." });
   try {
-    const session = await stripeRequest("GET", `/checkout/sessions/${id}`);
-    const info = describeSession(session);
-    if (info.paid) await notifyPayment(session);
-    return json(res, 200, { ok: true, paid: info.paid, status: session.payment_status, service: info.service, amount: info.amount, email: info.email });
+    const payment = await mollieRequest("GET", `/payments/${encodeURIComponent(paymentId)}`);
+    const info = describePayment(payment);
+    if (info.paid) await notifyPayment(payment);
+    return json(res, 200, { ok: true, paid: info.paid, status: info.status, service: info.service, amount: info.amount });
   } catch {
     return json(res, 502, { ok: false, error: "Не удалось проверить оплату." });
   }
 }
 
-function verifyStripeSignature(header, payload, secret, toleranceSeconds = 300) {
-  const parts = Object.fromEntries(String(header || "").split(",").map(p => p.split("=")).filter(p => p.length === 2));
-  const timestamp = Number(parts.t);
-  if (!timestamp || !parts.v1) return false;
-  if (Math.abs(Date.now() / 1000 - timestamp) > toleranceSeconds) return false;
-  const expected = crypto.createHmac("sha256", secret).update(`${timestamp}.`).update(payload).digest("hex");
-  const given = Buffer.from(parts.v1, "hex");
-  const want = Buffer.from(expected, "hex");
-  return given.length === want.length && crypto.timingSafeEqual(given, want);
-}
-
-async function handleStripeWebhook(req, res) {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET;
-  if (!secret) return json(res, 503, { ok: false, error: "Webhook is not configured." });
+// Mollie posts only the payment id; the truth is always fetched back from the Mollie API.
+async function handleMollieWebhook(req, res) {
+  if (!process.env.MOLLIE_API_KEY) return json(res, 503, { ok: false });
   let raw;
-  try { raw = await readRawBody(req); }
+  try { raw = await readRawBody(req, 8 * 1024); }
   catch { return json(res, 400, { ok: false }); }
-  if (!verifyStripeSignature(req.headers["stripe-signature"], raw, secret)) return json(res, 400, { ok: false, error: "Invalid signature." });
-  let event;
-  try { event = JSON.parse(raw.toString("utf8")); }
-  catch { return json(res, 400, { ok: false }); }
-  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
-    await notifyPayment(event.data?.object).catch(error => console.error("Webhook handling failed:", error.message));
+  const id = clean(new URLSearchParams(raw.toString("utf8")).get("id"), 60);
+  if (!/^tr_[A-Za-z0-9]+$/.test(id)) return json(res, 400, { ok: false });
+  try {
+    const payment = await mollieRequest("GET", `/payments/${id}`);
+    await notifyPayment(payment);
+    return json(res, 200, { ok: true });
+  } catch {
+    // A non-200 answer makes Mollie retry the webhook later.
+    return json(res, 502, { ok: false });
   }
-  return json(res, 200, { received: true });
 }
 
 function serveStatic(req, res) {
@@ -403,7 +387,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "POST" && url.pathname === "/api/lead") return handleLead(req, res);
   if (req.method === "POST" && url.pathname === "/api/checkout") return handleCheckout(req, res);
   if (req.method === "GET" && url.pathname === "/api/checkout/confirm") return handleCheckoutConfirm(req, res, url);
-  if (req.method === "POST" && url.pathname === "/api/stripe/webhook") return handleStripeWebhook(req, res);
+  if (req.method === "POST" && url.pathname === "/api/mollie/webhook") return handleMollieWebhook(req, res);
   if (req.method === "GET" || req.method === "HEAD") return serveStatic(req, res);
   return json(res, 405, { ok: false, error: "Method not allowed." });
 });

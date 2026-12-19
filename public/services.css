@@ -82,3 +82,26 @@
 @media(max-width:1100px){.sv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.order-steps{grid-template-columns:1fr;gap:10px;margin-bottom:40px}.order-steps>div{padding:16px 18px}.sv-group{margin-top:40px}.sd-steps{grid-template-columns:1fr}}
 @media(max-width:600px){.sv-grid,.sv-grid.cols-2{grid-template-columns:1fr;gap:12px}.sv-card{padding:22px 20px 18px;border-radius:18px}.sv-tagline{min-height:0}.sv-actions .button{flex-basis:100%}.tool-groups{grid-template-columns:1fr}.tools-section{padding-block:20px 80px}.services-note{padding:18px}.sd-actions .button{width:100%}.thanks-card{padding:30px 22px}}
+
+/* Checkout step inside the dialog */
+.checkout-form{display:flex;flex-direction:column;max-width:520px;margin-top:8px}
+.checkout-form>label{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px}
+.checkout-form>label>span{color:#9d9d8c;font-size:10px;font-weight:500}
+.checkout-form input:not([name=website]),.checkout-form textarea{width:100%;border:1px solid #d9dccb;border-radius:8px;background:#fffef9;padding:13px 14px;font-size:13px;color:var(--ink);margin-bottom:18px}
+.checkout-form textarea{resize:vertical;min-height:70px}
+.checkout-form input:focus,.checkout-form textarea:focus{outline:2px solid #798c38;outline-offset:2px}
+.checkout-summary{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:#edf2d7;border:1px solid #d5dfb1;font-size:13px;margin-bottom:16px}
+.checkout-summary b{font-family:var(--heading);font-size:20px;letter-spacing:-.03em}
+.checkout-form>.button{justify-content:space-between}
+.checkout-status{font-size:12px;color:#7b251c;margin-top:12px}.checkout-status:empty{display:none}
+.checkout-form>.text-link{align-self:flex-start;margin-top:18px;font-size:12px}
+.tool i.mark{display:grid;place-items:center;background:var(--ink);color:#fff;border-radius:6px;font:800 12px/1 var(--heading);-webkit-mask:none;mask:none;transition:background .25s}
+.tool:hover i.mark{background:var(--c)}
+
+/* A group with a single service gets one wide card: text on the left, price and buttons on the right */
+.sv-grid.cols-1{grid-template-columns:1fr}
+.sv-grid.cols-1 .sv-card{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.9fr);grid-template-areas:"top foot" "name actions" "tagline actions" "list actions";column-gap:40px;align-items:start}
+.sv-grid.cols-1 .sv-top{grid-area:top}.sv-grid.cols-1 .sv-name{grid-area:name}.sv-grid.cols-1 .sv-tagline{grid-area:tagline;min-height:0}.sv-grid.cols-1 .sv-list{grid-area:list}
+.sv-grid.cols-1 .sv-foot{grid-area:foot;margin-top:0;padding-top:0;justify-content:flex-end;align-items:center}
+.sv-grid.cols-1 .sv-actions{grid-area:actions;align-self:end;margin-top:0;flex-direction:column}
+@media(max-width:800px){.sv-grid.cols-1 .sv-card{display:flex}.sv-grid.cols-1 .sv-foot{justify-content:space-between;padding-top:22px}.sv-grid.cols-1 .sv-actions{flex-direction:row;margin-top:16px}}
