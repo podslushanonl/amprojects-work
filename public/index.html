@@ -5,10 +5,10 @@
 <meta name="theme-color" content="#f4f2ec"><title>AM Projects — сайты, соцсети, Google Maps, CRM и автоматизация. Услуги и цены</title>
 <meta name="description" content="Я Алекс. Делаю сайты, веду соцсети, оформляю компании в Google Maps, настраиваю учёт клиентов и автоматизацию. Понятные услуги с ценами, оплата онлайн.">
 <link rel="preload" href="/assets/fonts/chair-406.otf" as="font" type="font/otf" crossorigin>
-<link rel="icon" href="/favicon.ico?v=36" sizes="48x48"><link rel="icon" type="image/png" href="/assets/favicon.png?v=36" sizes="256x256"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=36"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="/favicon.ico?v=38" sizes="48x48"><link rel="icon" type="image/png" href="/assets/favicon.png?v=38" sizes="256x256"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=38"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script>(function(d){try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("motion");setTimeout(function(){d.classList.add("motion-ready")},3500)}catch(e){}})(document.documentElement)</script>
-<link rel="stylesheet" href="/design-v2.css?v=36"><link rel="stylesheet" href="/cases.css?v=36"><link rel="stylesheet" href="/hero.css?v=36"><link rel="stylesheet" href="/motion.css?v=36"><link rel="stylesheet" href="/services.css?v=36"><script type="module" src="/site-v2.js?v=36"></script>
+<link rel="stylesheet" href="/design-v2.css?v=38"><link rel="stylesheet" href="/cases.css?v=38"><link rel="stylesheet" href="/hero.css?v=38"><link rel="stylesheet" href="/motion.css?v=38"><link rel="stylesheet" href="/services.css?v=38"><link rel="stylesheet" href="/portfolio.css?v=38"><script type="module" src="/site-v2.js?v=38"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -38,57 +38,16 @@
 <div class="services-note reveal"><p>Не нашли свою задачу или нужно несколько услуг сразу? Напишите пару слов — предложу вариант и цену.</p><a class="button dark" href="#apply">Обсудить проект <span aria-hidden="true">↗</span></a></div></section>
 <section class="shell tools-section" id="tools" aria-labelledby="toolsTitle"><div class="section-heading reveal"><div><h2 id="toolsTitle">С чем<br>работаю.</h2></div><p>Инструменты и площадки, которые использую в проектах. Если у вас уже что-то настроено — продолжу работу в вашей системе, а не буду переделывать с нуля.</p></div><div class="tool-groups reveal" id="toolGroups"></div></section></div></section>
 
-<section class="projects-section section-space" id="projects" aria-labelledby="projectsTitle"><div class="shell">
-<div class="section-heading reveal"><div><h2 id="projectsTitle">Проекты</h2></div><p>Собственные проекты и работы для клиентов. Только настоящие скриншоты и цифры из статистики.</p></div>
-
-<article class="cs cs-pod reveal" aria-labelledby="podTitle">
- <div class="cs-pod-head"><div><span class="cs-tag">Собственный проект · с 2024 года</span><h3 id="podTitle">Podslushano<span>.nl</span></h3><p class="cs-lead">Русскоязычное медиа о Нидерландах, которое я создал и веду сам: контент, сообщество, сайт, каталог специалистов и Telegram-бот.</p></div>
- <dl class="cs-stats"><div><dt>подписчиков в Instagram</dt><dd>77.2K</dd></div><div><dt>просмотров одного Reels</dt><dd>3.86M</dd></div><div><dt>просмотров за 30 дней</dt><dd>1.7M</dd></div></dl></div>
+<section class="projects-section" id="projects" aria-labelledby="projectsTitle"><div class="shell">
+<div class="section-heading reveal"><div><h2 id="projectsTitle">Проекты</h2></div><p>Свои медиа и продукты, сайты и видео для клиентов. Всё настоящее: живые сайты, реальные цифры. Нажмите на плитку, чтобы увидеть задачу, решение и результат.</p></div>
+<div class="bt-grid" id="portfolioGrid"></div>
+<div class="pf-board-teaser reveal"><div><h3>Как устроена система Podslushano.nl</h3><p>Интерактивная доска: контент приводит людей, сообщество собирается на площадках, сервисы и реклама превращают внимание в результат. Перетаскивайте, масштабируйте, открывайте карточки.</p></div><button type="button" class="button dark" id="boardToggle" aria-expanded="false" aria-controls="boardBlock">Открыть доску ↗</button></div>
+<div id="boardBlock" hidden><article class="cs cs-pod" aria-label="Интерактивная доска Podslushano.nl">
  <div class="ecosystem" id="ecosystem"><div class="board-topbar"><div class="board-sections" aria-label="Разделы доски"><button type="button" data-board-view="all" class="active" aria-pressed="true">Вся система</button><button type="button" data-board-view="content" aria-pressed="false">Контент</button><button type="button" data-board-view="audience" aria-pressed="false">Аудитория</button><button type="button" data-board-view="products" aria-pressed="false">Сервисы</button></div><button type="button" class="icon-button" id="boardFullscreen" aria-label="Развернуть доску" title="Развернуть доску"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
  <div class="board-viewport" id="boardViewport" data-cursor="Двигайте" role="region" aria-label="Интерактивная доска Podslushano.nl. Перетаскивайте, масштабируйте или выберите раздел." tabindex="0"><div class="board-world" id="boardWorld"></div><noscript>Включите JavaScript, чтобы исследовать интерактивный кейс.</noscript></div>
  <div class="board-bottom"><span id="boardHint">Перетаскивайте доску · нажмите на карточку</span><div class="board-zoom"><button type="button" id="zoomOut" aria-label="Уменьшить доску"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><output id="zoomValue" aria-live="off">100%</output><button type="button" id="zoomIn" aria-label="Увеличить доску"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="zoomReset" aria-label="Показать всю доску" title="Показать всё"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div></div>
- <div class="cs-foot"><p>Тот же подход переношу в проекты клиентов: контент приводит людей, а сайт и сервисы превращают их в клиентов.</p><div class="cs-actions"><a class="cs-btn ghost" href="https://www.instagram.com/podslushano.nl/" target="_blank" rel="noopener">Instagram <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><button class="cs-btn lime" type="button" data-service-cta="social">Хочу такие соцсети</button></div></div>
  <p class="cs-note">Показатели взяты из сохранённой статистики Instagram на момент скриншотов.</p>
-</article>
-
-<article class="cs cs-remont reveal" aria-labelledby="remontTitle">
- <div class="cs-copy"><span class="cs-tag">Клиентский проект · редизайн сайта</span><h3 id="remontTitle">Remont Haarlem</h3>
- <p class="cs-lead">Строительная компания из Haarlem. У неё был шаблонный сайт на Tilda, который не показывал, что компания умеет. Я полностью его переработал.</p>
- <ol class="cs-steps"><li><b>Было</b><span>Шаблонный сайт: услуги и готовые объекты сложно найти.</span></li><li><b>Сделал</b><span>Новый дизайн и структура, раздел услуг, фото завершённых проектов, анимации, логотип и форма заявки.</span></li><li><b>Стало</b><span>Сайт, который показывает реальные работы и ведёт клиента к заявке — на телефоне и компьютере. Клиент доволен.</span></li></ol>
- <div class="cs-actions"><a class="cs-btn ghost" href="https://remonthaarlem.nl/" target="_blank" rel="noopener">Открыть сайт <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><button class="cs-btn dark" type="button" data-service-cta="site">Хочу такой сайт</button></div></div>
- <div class="cs-stage remont-stage" data-cursor="Сайт клиента" aria-label="Сайт Remont Haarlem на компьютере и телефоне">
-  <div class="dev-browser"><span class="bd-bar"><i></i><i></i><i></i><span>remonthaarlem.nl</span></span><div class="dev-scroll"><img class="scroll-shot" src="/assets/cases/remont-desktop-long.webp" width="1440" height="4210" loading="lazy" alt="Сайт Remont Haarlem целиком: первый экран, новые проекты, услуги и проект в Hoofddorp"></div></div>
-  <div class="dev-phone"><div class="dev-phone-screen dev-scroll"><img class="scroll-shot" src="/assets/cases/remont-mobile-long.webp" width="658" height="3126" loading="lazy" alt="Мобильная версия сайта Remont Haarlem"></div></div>
- </div>
-</article>
-
-<article class="cs cs-guide reveal" aria-labelledby="guideTitle">
- <div class="cs-copy"><span class="cs-tag">Продукт внутри Podslushano.nl</span><h3 id="guideTitle">ContactGuide</h3>
- <p class="cs-lead">Каталог русскоязычных специалистов в Нидерландах. Человек выбирает провинцию и категорию — и сразу видит контакты. Работает на сайте и в Telegram-боте.</p>
- <ol class="cs-flow"><li><i>1</i>Провинция</li><li><i>2</i>Категория</li><li><i>3</i>Специалист и контакт</li></ol>
- <div class="cs-actions"><a class="cs-btn ghost light" href="https://www.podslushano.nl/contact-directory-netherlands/" target="_blank" rel="noopener">Открыть каталог <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><button class="cs-btn lime" type="button" data-service-cta="automation">Нужен свой сервис</button></div></div>
- <div class="cs-stage guide-stage" data-cursor="ContactGuide">
-  <div class="dev-browser"><span class="bd-bar"><i></i><i></i><i></i><span>podslushano.nl / ContactGuide</span></span><img src="/assets/cases/guide-catalog.webp" width="1420" height="770" loading="lazy" alt="Каталог ContactGuide на сайте: категории, провинции и карточки специалистов"></div>
-  <div class="dev-phone"><div class="dev-phone-screen"><img src="/assets/cases/ph-guide.webp" width="560" height="1127" loading="lazy" alt="ContactGuide на телефоне"></div></div>
-  <figure class="guide-bot"><img src="/assets/cases/card-bot.webp" width="620" height="812" loading="lazy" alt="Telegram-бот Podslushano.nl"><figcaption>и в Telegram-боте</figcaption></figure>
- </div>
-</article>
-
-<div class="case-pair">
-<article class="cs cs-allo allo-case reveal" aria-labelledby="alloTitle">
- <div class="case-head"><span class="cs-tag">Собственный проект · запуск</span><span class="allo-brand" aria-hidden="true"><img src="/assets/cases/allo-logo.png" width="1122" height="1402" alt=""></span></div>
- <h3 id="alloTitle">AlloWalks</h3><p class="allo-sub">Прогулки и встречи в Нидерландах. От идеи до первой группы — за 10 дней.</p>
- <button class="allo-photos" type="button" data-case-open="allo" data-cursor="Фото" aria-label="Фотографии с прогулок AlloWalks"><img class="ap-a" src="/assets/cases/allo-walk-dunes-sm.webp" width="560" height="420" alt="" loading="lazy" decoding="async"><img class="ap-b" src="/assets/cases/allo-walk-dike-sm.webp" width="400" height="532" alt="" loading="lazy" decoding="async"></button>
- <div class="walk-route" id="walkRoute" aria-hidden="true"><svg viewBox="0 0 580 200"><path class="route-base" d="M35 140 C110 -20 160 240 255 100 S415 -25 540 95"/><path class="route-live" d="M35 140 C110 -20 160 240 255 100 S415 -25 540 95"/><circle class="route-stop" cx="35" cy="140" r="7"/><circle class="route-stop" cx="255" cy="100" r="7"/><circle class="route-stop" cx="540" cy="95" r="9"/><g class="route-walker" transform="translate(540 95)"><circle r="13"/><circle r="5"/></g></svg><span class="route-start">01.07 · идея</span><span class="route-middle">формат и запись</span><span class="route-end">11.07 · первая прогулка</span></div>
- <div class="allo-bottom"><div><b>10 дней</b><span>до первой прогулки</span></div><div class="cs-actions"><button class="cs-btn dark" type="button" data-service-cta="launch">Запустить свой проект</button><button class="round-link" type="button" data-case-open="allo" aria-label="Подробнее о запуске AlloWalks"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></button></div></div>
-</article>
-<article class="cs cs-maps reveal" aria-labelledby="mapsTitle">
- <span class="cs-tag">Клиентский проект · Google Maps</span><h3 id="mapsTitle">Grayscale Studios</h3>
- <p class="cs-lead">Оформил карточку студии в Google Maps: контакты, услуги и фото — чтобы клиенты находили её, звонили и строили маршрут.</p>
- <div class="maps-stage"><div class="live-map"><iframe title="Grayscale Studios — интерактивная карта Google Maps" src="https://www.google.com/maps?cid=7127496995899432653&amp;output=embed&amp;hl=ru" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="dev-phone small"><div class="dev-phone-screen"><img src="/assets/cases/ph-maps.webp" width="560" height="1213" loading="lazy" alt="Карточка Grayscale Studios в Google Maps на телефоне"></div></div></div>
- <div class="maps-bottom"><div class="map-stat"><b>132</b><span>взаимодействия с карточкой<br>по статистике Google</span></div><div class="cs-actions"><a class="cs-btn ghost" href="https://maps.app.goo.gl/ywojc9xkTjEJmr5t9" target="_blank" rel="noopener">Карточка в Google</a><button class="cs-btn dark" type="button" data-service-cta="maps">Хочу в Google Maps</button></div></div>
-</article>
-</div>
+</article></div>
 </div></section>
 <section class="shell section-space" id="process" aria-labelledby="processTitle"><div class="section-heading reveal"><div><h2 id="processTitle">Как проходит<br>работа</h2></div><p>До начала работы согласуем задачи, стоимость и сроки. По ходу покажу промежуточные версии и учту ваши замечания.</p></div><div class="flow" id="processFlow">
  <svg class="flow-line" viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><path class="flow-base" d="M0 10H1000"/><path class="flow-live" d="M0 10H1000" pathLength="1"/></svg>
