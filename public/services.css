@@ -1,0 +1,120 @@
+/* Services & prices grid, service details dialog, "how to order" strip, tools logos, thanks page. */
+.button.ghost{background:transparent;border-color:#c9c7bc;color:var(--ink)}.button.ghost:hover{background:#eceae2;transform:translateY(-2px)}
+
+/* How to order: three short steps under the section heading */
+.order-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:-6px 0 56px;counter-reset:step}
+.order-steps>div{position:relative;display:flex;gap:16px;align-items:flex-start;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:#faf9f3}
+.order-steps i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--lime);font:700 12px/1 'Space Mono',monospace;font-style:normal}
+.order-steps b{display:block;font-family:var(--heading);font-size:15px;letter-spacing:-.02em}
+.order-steps p{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5}
+
+/* Groups and cards */
+.sv-group{margin-top:54px}.sv-group:first-child{margin-top:0}
+.sv-group-head{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.sv-group-head h3{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.04em}
+.sv-group-head p{font-size:14px;color:var(--muted)}
+.sv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.sv-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sv-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:26px 26px 22px;border:1px solid var(--line);border-radius:22px;background:#fbfaf6;transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s}
+.sv-card:hover{transform:translateY(-4px);box-shadow:0 22px 50px #1718160f;border-color:#c9c7bc}
+.sv-card.featured{background:var(--lime);border-color:#b7df1a}
+.sv-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.sv-pic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#eeece4;color:var(--ink)}
+.sv-card.featured .sv-pic{background:#fff8}
+.sv-icon{width:22px;height:22px}
+.sv-badge{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:#fff;padding:7px 11px;border-radius:20px}
+.sv-name{font-size:clamp(21px,1.8vw,25px);letter-spacing:-.04em;line-height:1.1}
+.sv-tagline{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.5;min-height:42px}
+.sv-card.featured .sv-tagline{color:#3f4a14}
+.sv-list{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+.sv-list li{font-size:11px;font-weight:600;padding:6px 10px;border-radius:20px;border:1px solid var(--line);background:#fff;color:#4c4b44}
+.sv-list li.more{background:transparent;color:var(--muted);font-weight:500}
+.sv-card.featured .sv-list li{background:#f6ffd1;border-color:#b7df1a}
+.sv-foot{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:auto;padding-top:22px}
+.sv-price{font-family:var(--heading);font-size:24px;letter-spacing:-.04em;font-weight:800;white-space:nowrap}
+.sv-more{display:inline-flex;align-items:center;gap:8px;background:none;padding:6px 0;font-size:12px;font-weight:700;border-bottom:1px solid transparent}
+.sv-more:hover{border-bottom-color:currentColor}
+.sv-more .ui-icon{width:14px;height:14px}
+.sv-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.sv-actions .button{flex:1 1 auto;justify-content:center;gap:12px;padding:14px 16px;font-size:12px}
+.sv-card.featured .button.ghost{border-color:#9bbf0e;background:#fff6}
+.sv-card.featured .button.ghost:hover{background:#fffb}
+.services-note{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:40px;padding:22px 26px;border-radius:18px;background:#eeece4;font-size:14px}
+.services-note p{flex:1;min-width:240px;color:#4c4b44}
+.services-note .button{padding:13px 18px;font-size:12px;gap:14px}
+
+/* Service details inside the shared dialog */
+.sd-fit{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:-6px}
+.sd-fit>span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.sd-fit .light-chips{margin-top:0}
+.sd-title{font-size:20px;letter-spacing:-.03em;margin-top:34px}
+.sd-steps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px;counter-reset:sd}
+.sd-steps li{position:relative;padding:16px 16px 16px 50px;border:1px solid var(--line);border-radius:14px;background:#fffdf7;counter-increment:sd}
+.sd-steps li:before{content:counter(sd,decimal-leading-zero);position:absolute;left:16px;top:17px;font:700 11px/1 'Space Mono',monospace;color:#8a8a7d}
+.sd-steps b{display:block;font-size:14px}.sd-steps p{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.5}
+.sd-result{margin-top:22px;padding:20px 22px;border-radius:14px;background:#edf2d7;border:1px solid #d5dfb1}
+.sd-result b{display:block;font-size:13px;margin-bottom:6px}.sd-result p{font-size:15px}
+.sd-scope{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.55}
+.sd-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.sd-actions .button{gap:14px}
+.sd-note{flex-basis:100%;font-size:11px;color:var(--muted)}
+
+/* Tools and platforms */
+.tools-section{padding-block:40px 110px}
+.tool-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.tool-group{padding:22px;border:1px solid var(--line);border-radius:20px;background:#faf9f3}
+.tool-group-name{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.tool-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tool{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #e6e4db;font-size:13px;font-weight:600;transition:transform .25s var(--ease),border-color .25s}
+.tool:hover{transform:translateX(3px);border-color:#bdbbb0}
+.tool img{flex:none;width:24px;height:24px;object-fit:contain;border-radius:5px}
+
+/* Thanks page (after Stripe Checkout) */
+.thanks{min-height:100svh;display:grid;place-items:center;padding:130px 0 80px}
+.thanks-card{width:min(640px,calc(100% - 40px));padding:46px;border-radius:26px;background:#fbfaf6;border:1px solid var(--line);text-align:left}
+.thanks-card .success-check{margin-bottom:24px}
+.thanks-card h1{font-size:clamp(34px,5vw,54px)}
+.thanks-card p{font-size:15px;color:var(--muted);margin-top:16px}
+.thanks-order{margin-top:24px;padding:18px 20px;border-radius:14px;background:#edf2d7;border:1px solid #d5dfb1;font-size:14px}
+.thanks-order b{font-family:var(--heading);font-size:20px;letter-spacing:-.03em}
+.thanks-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+
+@media(max-width:1100px){.sv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.order-steps{grid-template-columns:1fr;gap:10px;margin-bottom:40px}.order-steps>div{padding:16px 18px}.sv-group{margin-top:40px}.sd-steps{grid-template-columns:1fr}}
+@media(max-width:600px){.sv-grid,.sv-grid.cols-2{grid-template-columns:1fr;gap:12px}.sv-card{padding:22px 20px 18px;border-radius:18px}.sv-tagline{min-height:0}.sv-actions .button{flex-basis:100%}.tool-groups{grid-template-columns:1fr}.tools-section{padding-block:20px 80px}.services-note{padding:18px}.sd-actions .button{width:100%}.thanks-card{padding:30px 22px}}
+
+/* Checkout step inside the dialog */
+.checkout-form{display:flex;flex-direction:column;max-width:520px;margin-top:8px}
+.checkout-form>label{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px}
+.checkout-form>label>span{color:#9d9d8c;font-size:10px;font-weight:500}
+.checkout-form input:not([name=website]),.checkout-form textarea{width:100%;border:1px solid #d9dccb;border-radius:8px;background:#fffef9;padding:13px 14px;font-size:13px;color:var(--ink);margin-bottom:18px}
+.checkout-form textarea{resize:vertical;min-height:70px}
+.checkout-form input:focus,.checkout-form textarea:focus{outline:2px solid #798c38;outline-offset:2px}
+.checkout-summary{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:#edf2d7;border:1px solid #d5dfb1;font-size:13px;margin-bottom:16px}
+.checkout-summary b{font-family:var(--heading);font-size:20px;letter-spacing:-.03em}
+.checkout-form>.button{justify-content:space-between}
+.checkout-status{font-size:12px;color:#7b251c;margin-top:12px}.checkout-status:empty{display:none}
+.checkout-form>.text-link{align-self:flex-start;margin-top:18px;font-size:12px}
+
+/* A group with a single service gets one wide card: text on the left, price and buttons on the right */
+.sv-grid.cols-1{grid-template-columns:1fr}
+.sv-grid.cols-1 .sv-card{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.9fr);grid-template-areas:"top foot" "name actions" "tagline actions" "list actions";column-gap:40px;align-items:start}
+.sv-grid.cols-1 .sv-top{grid-area:top}.sv-grid.cols-1 .sv-name{grid-area:name}.sv-grid.cols-1 .sv-tagline{grid-area:tagline;min-height:0}.sv-grid.cols-1 .sv-list{grid-area:list}
+.sv-grid.cols-1 .sv-foot{grid-area:foot;margin-top:0;padding-top:0;justify-content:flex-end;align-items:center}
+.sv-grid.cols-1 .sv-actions{grid-area:actions;align-self:end;margin-top:0;flex-direction:column}
+@media(max-width:800px){.sv-grid.cols-1 .sv-card{display:flex}.sv-grid.cols-1 .sv-foot{justify-content:space-between;padding-top:22px}.sv-grid.cols-1 .sv-actions{flex-direction:row;margin-top:16px}}
+
+/* Tariff options inside the dialog, option count on cards */
+.sv-opt{display:block;font:500 11px/1.3 var(--body);color:var(--muted);letter-spacing:0;margin-top:3px}
+.sd-options{display:grid;gap:10px;margin-top:14px}
+.sd-options>div{display:grid;grid-template-columns:1fr auto;gap:4px 18px;align-items:baseline;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fffdf7}
+.sd-options b{font-size:14px}.sd-options strong{font-family:var(--heading);font-size:16px;letter-spacing:-.02em;white-space:nowrap}
+.sd-options p{grid-column:1/-1;font-size:12px;color:var(--muted);line-height:1.5}
+/* Flagship card at the top of the catalogue */
+.sv-hero{margin-top:0}.sv-hero+.sv-group{margin-top:64px}
+.sv-hero .sv-card.featured{padding:34px 34px 30px;border-radius:26px;column-gap:56px}
+.sv-hero .sv-name{font-size:clamp(28px,3vw,40px)}
+.sv-hero .sv-tagline{font-size:16px;max-width:620px}
+.sv-hero .sv-price{font-size:30px}
+.sv-hero .sv-list li{font-size:12px;padding:7px 12px}
+.sv-hero .sv-actions .button{padding:16px 20px;font-size:13px}
+@media(max-width:600px){.sv-hero .sv-card.featured{padding:24px 20px 20px}.sv-hero+.sv-group{margin-top:44px}.sd-options>div{grid-template-columns:1fr}}
