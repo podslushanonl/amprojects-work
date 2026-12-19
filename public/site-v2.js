@@ -1,9 +1,9 @@
-import {renderReviews,mountReviewForm,liveReviews} from './reviews.js?v=37';
-import {watchIcons} from './icons.js?v=37';
-import {services,reels,testimonials,contacts} from './site-data.js?v=37';
-import {mountBoard} from './board.js?v=37';
-import {mountMotion} from './motion.js?v=37';
-import {mountHeroScene} from './hero-scene.js?v=37';
+import {renderReviews,mountReviewForm,liveReviews} from './reviews.js?v=38';
+import {watchIcons} from './icons.js?v=38';
+import {services,reels,testimonials,contacts} from './site-data.js?v=38';
+import {mountBoard} from './board.js?v=38';
+import {mountMotion} from './motion.js?v=38';
+import {mountHeroScene} from './hero-scene.js?v=38';
 mountMotion();mountHeroScene();
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -11,8 +11,8 @@ const scrollOptions=()=>({behavior:reduced.matches?'instant':'smooth',block:'sta
 const image=(file,alt,cls='')=>`<img class="${cls}" src="/assets/cases/${file}" alt="${alt}" loading="lazy">`;
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const metrics=items=>`<div class="dialog-metrics">${items.filter(x=>x[0]).map(([v,k])=>`<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>`;
-import {mountServices,selectService} from './services.js?v=37';
-import {mountPortfolio} from './portfolio.js?v=37';
+import {mountServices,selectService} from './services.js?v=38';
+import {mountPortfolio} from './portfolio.js?v=38';
 // A single, native modal for project details and individual content results.
 const dialog=$('#caseDialog');let lastFocus=null;
 function showDialog(kicker,title,content){if(!dialog.open)lastFocus=document.activeElement;$('#dialogContent').innerHTML=`<div class="dialog-content"><span class="eyebrow">${kicker}</span><h2 id="dialogTitle">${title}</h2>${content}</div>`;if(!dialog.open)dialog.showModal();dialog.scrollTop=0;document.body.classList.add('locked');$('#dialogClose').focus({preventScroll:true});$('#dialogContent').querySelectorAll('[data-case-open]').forEach(b=>b.addEventListener('click',()=>openCase(b.dataset.caseOpen)))}
@@ -46,5 +46,5 @@ if('IntersectionObserver' in window&&!reduced.matches){document.documentElement.
 const fc=$('#footerContacts');(contacts||[]).forEach(c=>{const a=document.createElement('a');a.href=c.href;a.textContent=c.label;if(/^https?:/.test(c.href)){a.target='_blank';a.rel='noopener'}fc.append(a)});
 watchIcons(document.body);
 
-import {mountProjectTransition} from './project-transition.js?v=37';
+import {mountProjectTransition} from './project-transition.js?v=38';
 mountProjectTransition();
