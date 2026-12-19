@@ -1,9 +1,9 @@
-import {renderReviews,mountReviewForm,liveReviews} from './reviews.js?v=36';
-import {watchIcons} from './icons.js?v=36';
-import {services,reels,testimonials,contacts} from './site-data.js?v=36';
-import {mountBoard} from './board.js?v=36';
-import {mountMotion} from './motion.js?v=36';
-import {mountHeroScene} from './hero-scene.js?v=36';
+import {renderReviews,mountReviewForm,liveReviews} from './reviews.js?v=37';
+import {watchIcons} from './icons.js?v=37';
+import {services,reels,testimonials,contacts} from './site-data.js?v=37';
+import {mountBoard} from './board.js?v=37';
+import {mountMotion} from './motion.js?v=37';
+import {mountHeroScene} from './hero-scene.js?v=37';
 mountMotion();mountHeroScene();
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -11,7 +11,8 @@ const scrollOptions=()=>({behavior:reduced.matches?'instant':'smooth',block:'sta
 const image=(file,alt,cls='')=>`<img class="${cls}" src="/assets/cases/${file}" alt="${alt}" loading="lazy">`;
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const metrics=items=>`<div class="dialog-metrics">${items.filter(x=>x[0]).map(([v,k])=>`<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>`;
-import {mountServices,selectService} from './services.js?v=36';
+import {mountServices,selectService} from './services.js?v=37';
+import {mountPortfolio} from './portfolio.js?v=37';
 // A single, native modal for project details and individual content results.
 const dialog=$('#caseDialog');let lastFocus=null;
 function showDialog(kicker,title,content){if(!dialog.open)lastFocus=document.activeElement;$('#dialogContent').innerHTML=`<div class="dialog-content"><span class="eyebrow">${kicker}</span><h2 id="dialogTitle">${title}</h2>${content}</div>`;if(!dialog.open)dialog.showModal();dialog.scrollTop=0;document.body.classList.add('locked');$('#dialogClose').focus({preventScroll:true});$('#dialogContent').querySelectorAll('[data-case-open]').forEach(b=>b.addEventListener('click',()=>openCase(b.dataset.caseOpen)))}
@@ -31,7 +32,7 @@ function openCase(id){
  guide:['Каталог Podslushano.nl','ContactGuide',`<p class="dialog-lead">Каталог специалистов для аудитории Podslushano.nl. Доступен на сайте и внутри Telegram-бота.</p><div class="dialog-grid"><div><h4>На сайте</h4><p>Человек открывает каталог, выбирает нужную категорию и переходит к специалисту.</p><div class="dialog-visual">${image('guide-web.webp','Фрагмент категории ContactGuide на сайте')}</div></div><div><h4>В Telegram</h4><p>Каталог встроен в бот Podslushano.nl. Пользователь может найти контакт, оставаясь в привычном мессенджере.</p><div class="light-chips"><span>Категория</span><span>Специалист</span><span>Связь</span></div><a class="text-link" href="https://t.me/podslushano_nl_bot" target="_blank" rel="noopener">Открыть бот ↗</a></div></div>`]
  }; const c=cases[id];if(c)showDialog(...c);
 }
-$('#dialogClose').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});dialog.addEventListener('close',()=>{document.body.classList.toggle('locked',$('#ecosystem').classList.contains('expanded'));lastFocus?.focus({preventScroll:true})});$$('[data-case-open]').forEach(b=>b.addEventListener('click',()=>openCase(b.dataset.caseOpen)));mountBoard(openCase);mountServices(showDialog);
+$('#dialogClose').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});dialog.addEventListener('close',()=>{document.body.classList.toggle('locked',$('#ecosystem').classList.contains('expanded'));lastFocus?.focus({preventScroll:true})});$$('[data-case-open]').forEach(b=>b.addEventListener('click',()=>openCase(b.dataset.caseOpen)));mountServices(showDialog);mountPortfolio(showDialog,openCase,mountBoard);
 
 
 renderReviews($('#reviews'),testimonials);mountReviewForm();liveReviews($('#reviews'));
@@ -45,5 +46,5 @@ if('IntersectionObserver' in window&&!reduced.matches){document.documentElement.
 const fc=$('#footerContacts');(contacts||[]).forEach(c=>{const a=document.createElement('a');a.href=c.href;a.textContent=c.label;if(/^https?:/.test(c.href)){a.target='_blank';a.rel='noopener'}fc.append(a)});
 watchIcons(document.body);
 
-import {mountProjectTransition} from './project-transition.js?v=36';
+import {mountProjectTransition} from './project-transition.js?v=37';
 mountProjectTransition();
