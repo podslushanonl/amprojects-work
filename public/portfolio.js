@@ -21,7 +21,10 @@ function visual(v,c){
   case 'card':return `<div class="bt-visual bt-card">${img(v.image,c.title)}</div>`;
   case 'image':return `<div class="bt-visual bt-image">${img(v.image,c.title)}</div>`;
   case 'photos':return `<div class="bt-visual bt-photos">${v.photos.map((p,i)=>`<span class="p${i}">${img(p,'')}</span>`).join('')}${v.logo?`<span class="bt-logo">${img(v.logo,'')}</span>`:''}</div>`;
-  case 'quote':return `<div class="bt-visual"><span class="bt-flag" aria-hidden="true"></span><span class="bt-quote" aria-hidden="true">${escape(v.text)}</span></div>`;
+  case 'quote':return `<div class="bt-visual">${v.noflag?'':'<span class="bt-flag" aria-hidden="true"></span>'}<span class="bt-quote" aria-hidden="true">${escape(v.text)}</span></div>`;
+  case 'subs':return `<div class="bt-visual bt-subs" aria-hidden="true"><div class="bt-frame"><span class="nl">${escape(v.nl)}</span><span class="ru">${escape(v.ru)}</span></div></div>`;
+  case 'lowerthird':return `<div class="bt-visual bt-lt" aria-hidden="true"><div class="bt-lt-box"><span class="tab">${escape(v.tab)}</span><span class="plate">${escape(v.text)}</span></div></div>`;
+  case 'image-right':return `<div class="bt-visual bt-image-right">${img(v.image,c.title)}</div>`;
   default:return '';
  }
 }
