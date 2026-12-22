@@ -1,6 +1,6 @@
 // Services: a price grid grouped by direction, details in the shared dialog, and the two ways to order —
 // pay a fixed price online (short contact form → Mollie checkout via /api/checkout) or send a request through the lead form.
-import {services,serviceGroups,tools} from './site-data.js?v=38';
+import {services,serviceGroups,tools} from './site-data.js?v=39';
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

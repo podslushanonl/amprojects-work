@@ -1,0 +1,28 @@
+/* WebGL layer: canvases sit behind the content; without WebGL none of these rules change the look. */
+.gl-backdrop{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+.gl-backdrop.gl-on{opacity:1}
+.gl-backdrop.gl-off,.gl-orb.gl-off,.gl-contact.gl-off{display:none}
+/* Sections that were painted paper become windows onto the backdrop. */
+.has-gl .projects-section{background:transparent}
+.has-gl header.scrolled{background:#f4f2ecc7}
+
+/* Liquid form behind the hero scene */
+.gl-orb{position:absolute;left:-24%;top:-26%;width:148%;height:150%;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.4s ease .3s}
+.gl-orb.gl-on{opacity:1}
+.has-gl .hs:before{opacity:.35}
+
+/* Flowing lime surface behind the lead form */
+.gl-contact{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity 1s ease}
+.gl-contact.gl-on{opacity:1}
+.contact-section>.shell{position:relative;z-index:1}
+.gl-lime.sv-card>*:not(canvas){position:relative;z-index:1}
+.gl-lime .gl-contact{border-radius:inherit}
+.sv-card.gl-lime{overflow:hidden}
+
+/* Tilt and glare on project tiles */
+.bt-tile.gl-tilting{transition:transform .14s ease-out,box-shadow .5s var(--ease);will-change:transform}
+.bt-tile:after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),#ffffff59,transparent 60%);opacity:0;transition:opacity .35s}
+.bt-tile.gl-tilting:after{opacity:1}
+
+@media(max-width:800px){.gl-orb{left:-12%;top:-14%;width:124%;height:128%}}
+@media(prefers-reduced-motion:reduce){.gl-backdrop,.gl-orb,.gl-contact{transition:none}}
