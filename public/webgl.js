@@ -1,6 +1,6 @@
 // WebGL layer for AM Projects. Small fragment-shader scenes, no libraries:
 //  1. backdrop — fixed full-page liquid colour with a dot grid that wakes up under the pointer; scroll speed stirs it;
-//  2. hero     — ray-marched iridescent lime blobs across the whole first screen; a droplet follows the pointer;
+//  2. hero     — one calm object behind the mock: a slowly turning glass ring (or a band of silk);
 //  3. lime     — flowing lime surfaces (lead form, flagship service card, support tile) with pointer ripples;
 //  4. word     — liquid colour poured into the giant footer wordmark.
 // Plus a pointer tilt with glare on the project tiles. Everything is optional: without WebGL, with reduced
@@ -30,37 +30,35 @@ const BACKDROP=HEAD+`void main(){
  float g=fbm(q*1.6-1.5*w+vec2(3.1,7.7));
  float k=mix(1.,.74,clamp(s,0.,1.))+v*.25;
  vec3 col=vec3(.957,.949,.925);
- col=mix(col,vec3(.773,.961,0.),smoothstep(.46,.84,f)*.6*k);
- col=mix(col,vec3(.72,.87,.99),smoothstep(.5,.88,g)*.6*k);
- col=mix(col,vec3(.961,.482,.212),smoothstep(.27,.48,f*g)*.3*k);
- col=mix(col,vec3(.773,.961,0.),glow*.3);
+ col=mix(col,vec3(.773,.961,0.),smoothstep(.48,.86,f)*.42*k);
+ col=mix(col,vec3(.72,.87,.99),smoothstep(.5,.88,g)*.45*k);
+ col=mix(col,vec3(.961,.482,.212),smoothstep(.28,.5,f*g)*.2*k);
+ col=mix(col,vec3(.773,.961,0.),glow*.14);
  vec2 gp=ps*26.;vec2 cell=fract(gp)-.5;vec2 id=floor(gp);
- float reveal=smoothstep(.62,0.,dist);
- float rad=.05+reveal*(.15+.04*sin(t*2.+id.x*.9+id.y*1.3));
+ float reveal=smoothstep(.42,0.,dist);
+ float rad=.045+reveal*.06;
  float dotm=1.-smoothstep(rad-.035,rad,length(cell));
- col=mix(col,mix(vec3(.09,.1,.08),vec3(.36,.5,0.),reveal),dotm*(.07+.4*reveal));
+ col=mix(col,mix(vec3(.09,.1,.08),vec3(.36,.5,0.),reveal),dotm*(.06+.16*reveal));
  col+=(hash(gl_FragCoord.xy+fract(t))-.5)*.012;
  gl_FragColor=vec4(col,1.);
 }`;
 
-// 2. Hero. Positions scale with the aspect ratio so the composition also works on a phone.
-const HERO=HEAD+`float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+// 2. Hero, variant "ring": a glass ring around the mock with a thin second ring, both precessing slowly.
+const HERO_RING=HEAD+`mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+float torus(vec3 p,float R,float w){return length(vec2(length(p.xz)-R,p.y))-w;}
 float sdf(vec3 p){
- float asp=r.x/r.y,hx=2.05*asp,hy=2.05,sc=clamp(asp/1.6,.55,1.),pt=smoothstep(1.,.7,asp);
- vec2 big=mix(vec2(hx*.8,hy*.44),vec2(hx*.95,-hy*.2),pt);
- vec3 a=p-vec3(big,0.);
- float d=length(a)-1.3*sc;
- d+=.2*sc*sin(a.x*2.2+t*.9)*sin(a.y*2.5+t*.7)*sin(a.z*2.1+t*1.1);
- d+=.04*sin(a.x*6.1+t*1.3)*sin(a.y*5.3-t*1.1)*sin(a.z*5.7+t*.8);
- vec3 b=p-vec3(hx*.1+.22*sin(t*.45),-hy*.8+.12*cos(t*.38),0.);
- d=smin(d,length(b)-.5*sc,.6);
- vec3 c=p-vec3(-hx*.9+.1*sin(t*.3),-hy*.8+.15*sin(t*.5),-.2);
- d=smin(d,length(c)-.42*sc,.6);
- vec3 e=p-vec3(big.x+1.8*sc*cos(t*.5),big.y+mix(1.55,1.1,pt)*sc*sin(t*.5),.3*sin(t*.5));
- d=smin(d,length(e)-.17*sc,.5);
- vec3 f=p-vec3(m*4.1,.25);
- d=smin(d,length(f)-.27,.62);
- return d*.6;
+ float asp=r.x/r.y,hx=2.05*asp,hy=2.05,sc=clamp(asp/1.6,.5,1.),pt=smoothstep(1.,.7,asp);
+ p-=vec3(mix(vec2(hx*.53,hy*.03),vec2(hx*.12,-hy*.36),pt),0.);
+ vec2 mc=clamp(m,-1.,1.);
+ vec3 a=p;
+ a.yz*=rot(1.18+.13*sin(t*.31)-mc.y*.16);
+ a.xy*=rot(.2+.13*cos(t*.31)+mc.x*.12);
+ float d=torus(a,1.34*sc,.17*sc);
+ vec3 b=p;
+ b.xy*=rot(-.6+t*.11);
+ b.yz*=rot(1.02+.2*sin(t*.2+1.));
+ d=min(d,torus(b,1.68*sc,.035*sc));
+ return d*.8;
 }
 vec3 nrm(vec3 p){vec2 e=vec2(.002,0.);return normalize(vec3(sdf(p+e.xyy)-sdf(p-e.xyy),sdf(p+e.yxy)-sdf(p-e.yxy),sdf(p+e.yyx)-sdf(p-e.yyx)));}
 void main(){
@@ -68,25 +66,47 @@ void main(){
  vec3 ro=vec3(0.,0.,3.4),rd=normalize(vec3(uv*2.9,-2.4));
  float d=0.,minD=1.;bool hit=false;vec3 pos;
  for(int i=0;i<56;i++){pos=ro+rd*d;float h=sdf(pos);minD=min(minD,h);if(h<.002){hit=true;break;}d+=h;if(d>9.)break;}
- float a=hit?1.:1.-smoothstep(0.,.02,minD);
- vec3 lime=vec3(.773,.961,0.);
- vec3 col=vec3(0.);
+ float a=hit?1.:1.-smoothstep(0.,.012,minD);
+ vec3 lime=vec3(.773,.961,0.),col=vec3(0.);float op=0.;
  if(a>0.){
-  vec3 n=nrm(pos),vw=-rd;
-  vec2 mc=clamp(m,-1.,1.);vec3 l=normalize(vec3(-.5+mc.x*.6,.8+mc.y*.4,.7));
-  float diff=max(dot(n,l),0.);
-  float fres=pow(1.-max(dot(n,vw),0.),3.);
+  vec3 n=nrm(pos),vw=-rd,l=normalize(vec3(-.45,.8,.65));
+  float fres=pow(1.-max(dot(n,vw),0.),2.6);
   vec3 rf=reflect(rd,n);
-  float env=smoothstep(-.25,.75,rf.y+.25*sin(rf.x*4.+t*.4));
-  col=mix(lime*.64,lime*1.08,diff);
-  col=mix(col,mix(vec3(.13,.15,.05),vec3(1.),env),.2);
-  vec3 irid=.5+.5*cos(6.2832*(fres*1.15+rf.y*.35+vec3(0.,.33,.67))+t*.3);
-  col=mix(col,irid,fres*.6);
-  col+=vec3(1.)*fres*.3;
-  col+=vec3(1.)*pow(max(dot(reflect(-l,n),vw),0.),48.)*.75;
+  // studio environment: white from above, deep lime from below, a darker horizon line that gives the glass its shape
+  vec3 env=mix(vec3(.52,.68,0.),lime,smoothstep(-1.,-.1,rf.y));
+  env=mix(env,vec3(.97,1.,.8),smoothstep(-.05,.75,rf.y));
+  env=mix(env,vec3(.3,.4,.02),(1.-smoothstep(.0,.16,abs(rf.y+.12)))*.4);
+  env=mix(env,vec3(.72,.87,.99),smoothstep(.35,.95,rf.x)*.35);
+  vec3 film=.5+.5*cos(6.2832*(fres+rf.y*.3+vec3(0.,.33,.67)));
+  col=mix(env,film,fres*.3);
+  col+=vec3(1.)*pow(max(dot(reflect(-l,n),vw),0.),70.)*.9;
+  op=mix(.86,1.,fres);
  }
- float halo=(1.-a)*exp(-max(minD,0.)*7.)*.2;
- gl_FragColor=vec4(col*a+lime*halo,a+halo);
+ float al=a*op;
+ float halo=(1.-a)*exp(-max(minD,0.)*8.)*.09;
+ gl_FragColor=vec4(col*al+lime*halo,al+halo);
+}`;
+
+// 2. Hero, variant "silk": a pleated ribbon that rises from the bottom edge and widens behind the mock. No ray marching.
+const HERO_SILK=HEAD+`void main(){
+ vec2 uv=gl_FragCoord.xy/r,p=(gl_FragCoord.xy-.5*r)/r.y;
+ float asp=r.x/r.y,pt=smoothstep(1.,.7,asp);
+ float x=p.x/asp*1.6,k=smoothstep(-.35,.9,x);
+ float cy=mix(-.56+.68*k,-.3+.1*k,pt)+.045*sin(x*2.3+t*.21)+.02*sin(x*5.1-t*.29)+m.y*.02;
+ float half_=mix(mix(.07,.27,k),.15,pt)*(1.+.12*sin(x*1.9-t*.16));
+ float v=(p.y-cy)/half_;
+ float aa=.012/half_;
+ float body=1.-smoothstep(1.-aa,1.,abs(v));
+ // pleats: each one runs from a lit upper edge to a shaded lower one
+ float u=v*1.45+.55*sin(x*2.1+t*.24)+.5*fbm(vec2(x*1.3+t*.05,2.7))+4.;
+ float id=floor(u),f=fract(u);
+ vec3 lime=vec3(.773,.961,0.);
+ vec3 lit=mix(vec3(.95,1.,.62),vec3(.86,.96,.99),step(.5,fract(id*.5))*.55);
+ vec3 col=mix(lit,mix(lime,vec3(.56,.74,0.),f),smoothstep(0.,.62,f));
+ col=mix(col,vec3(.4,.55,0.),smoothstep(.8,1.,f)*.45);
+ col+=vec3(1.)*(1.-smoothstep(0.,aa*1.6,f))*.35;
+ float al=body*.9*smoothstep(-.02,.22,uv.x);
+ gl_FragColor=vec4(col*al,al);
 }`;
 
 // 3. Lime surfaces: the field breathes, rings spread from the pointer.
@@ -196,7 +216,8 @@ export function mountWebGL(){
   if(hero){
    const c=canvasIn(document.body,'gl-hero',false);
    const fit=()=>{c.style.height=Math.round(hero.getBoundingClientRect().bottom+scrollY+70)+'px'};fit();
-   if(createLayer(c,HERO,{alpha:true,scale:small?.7:.66,maxDpr:1.5})){if('ResizeObserver' in window)new ResizeObserver(fit).observe(hero)}else c.remove();
+   const kind=new URLSearchParams(location.search).get('hero')==='silk'?'silk':'ring';
+   if(createLayer(c,kind==='silk'?HERO_SILK:HERO_RING,{alpha:true,scale:kind==='silk'?.8:small?.7:.72,maxDpr:1.5})){if('ResizeObserver' in window)new ResizeObserver(fit).observe(hero)}else c.remove();
   }
   for(const host of document.querySelectorAll('.contact-section,.sv-hero .sv-card.featured,.bt-tile.theme-lime')){
    const c=canvasIn(host,'gl-lime-canvas');if(!createLayer(c,LIME,{scale:.5,maxDpr:1.5}))c.remove();else host.classList.add('gl-lime');

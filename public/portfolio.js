@@ -1,7 +1,7 @@
 // Portfolio as a bento grid: tiles of different sizes, each in its project's colour with a live preview
 // (long screenshots glide while the pointer rests on them). A tile opens a story dialog: task → did → result.
-import {portfolio} from './portfolio-data.js?v=41';
-import {services} from './site-data.js?v=41';
+import {portfolio} from './portfolio-data.js?v=42';
+import {services} from './site-data.js?v=42';
 
 const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
