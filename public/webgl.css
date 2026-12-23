@@ -9,9 +9,12 @@
 .has-gl header:not(.scrolled){backdrop-filter:none;-webkit-backdrop-filter:none}
 .has-gl .hero-lead{color:#3d3f39}
 
-/* Iridescent blobs across the whole first screen (document-level canvas, scrolls with the page) */
-.gl-hero{position:absolute;left:0;top:0;width:100%;height:100vh;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.4s ease .2s;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
-.gl-hero.gl-on{opacity:1}
+/* The companion: one figure in a small fixed canvas that the script flies around the viewport.
+   Behind the content on the first screen; in front of it, blended with "multiply", once it is docked at the edge. */
+.gl-buddy{position:fixed;left:0;top:0;width:330px;height:330px;z-index:-1;pointer-events:none;opacity:0;will-change:transform,opacity;transform-origin:50% 50%}
+.gl-buddy.gl-front{z-index:6;mix-blend-mode:multiply}
+.gl-buddy.gl-buddy-still{position:absolute;opacity:1}
+@media(max-width:700px){.gl-buddy{width:200px;height:200px}}
 .has-gl .hs:before{opacity:.3}
 
 /* Flowing lime surfaces: lead form, flagship service card, support tile */
@@ -32,4 +35,4 @@
 .bt-tile:after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;background:radial-gradient(460px circle at var(--gx,50%) var(--gy,50%),#ffffff73,transparent 62%);opacity:0;transition:opacity .35s}
 .bt-tile.gl-tilting:after{opacity:1}
 
-@media(prefers-reduced-motion:reduce){.gl-backdrop,.gl-hero,.gl-lime-canvas{transition:none}}
+@media(prefers-reduced-motion:reduce){.gl-backdrop,.gl-lime-canvas{transition:none}}
